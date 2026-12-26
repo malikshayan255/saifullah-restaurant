@@ -11,6 +11,18 @@
 <link rel="preload" href="fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nastaliq-ar.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/platter-l.jpg" as="image" fetchpriority="high">
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','3318291675043789');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=3318291675043789&ev=PageView&noscript=1" alt=""></noscript>
+<!-- End Meta Pixel Code -->
 <style>
 @font-face{font-family:"Lalezar";src:url(fonts/lalezar-ar.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 @font-face{font-family:"Baloo Bhaijaan 2";src:url(fonts/baloo-ar.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
@@ -548,8 +560,8 @@ document.addEventListener('click',e=>{
  const pb=e.target.closest('[data-cat]');
  if(pb){activeCat=pb.dataset.cat;renderPills();renderMenu();return}
  const db=e.target.closest('[data-d]');
- if(db){const id=db.dataset.id||db.parentNode.dataset.id,q=Math.min(99,Math.max(0,(cart[id]||0)+ +db.dataset.d));if(q)cart[id]=q;else delete cart[id];renderMenu();drawCart();return}
- if(e.target.closest('[data-open-cart]')){$('cart').showModal();document.body.style.overflow='hidden';return}
+ if(db){const id=db.dataset.id||db.parentNode.dataset.id,prev=cart[id]||0,q=Math.min(99,Math.max(0,prev+ +db.dataset.d));if(q)cart[id]=q;else delete cart[id];if(q>prev&&window.fbq&&items[id])fbq('track','AddToCart',{content_name:items[id][2],value:items[id][1],currency:'PKR'});renderMenu();drawCart();return}
+ if(e.target.closest('[data-open-cart]')){$('cart').showModal();document.body.style.overflow='hidden';if(window.fbq&&rows().length)fbq('track','InitiateCheckout',{value:sum(),currency:'PKR'});return}
  if(e.target.closest('[data-close]')){$('cart').close();return}
  if(e.target.closest('#clear')){cart={};renderMenu();drawCart();return}
  const jb=e.target.closest('[data-jump]');
@@ -568,6 +580,7 @@ $('send').addEventListener('click',e=>{
  const bad=[['c-name',!val('c-name'),t.errName],['c-phone',digits(val('c-phone')).length<10,t.errPhone],['c-addr',home()&&!val('c-addr'),t.errAddr]].filter(x=>x[1]);
  for(const i of['c-name','c-phone','c-addr'])$(i).removeAttribute('aria-invalid');
  if(bad.length){e.preventDefault();for(const[i]of bad)$(i).setAttribute('aria-invalid','true');$('err').textContent=bad.map(x=>x[2]).join(' ');$(bad[0][0]).focus()}
+ else if(window.fbq){fbq('track','Lead',{value:sum(),currency:'PKR'})}
 });
 
 const big=$('player').querySelector('video');
