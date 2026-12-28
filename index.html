@@ -580,7 +580,10 @@ $('send').addEventListener('click',e=>{
  const bad=[['c-name',!val('c-name'),t.errName],['c-phone',digits(val('c-phone')).length<10,t.errPhone],['c-addr',home()&&!val('c-addr'),t.errAddr]].filter(x=>x[1]);
  for(const i of['c-name','c-phone','c-addr'])$(i).removeAttribute('aria-invalid');
  if(bad.length){e.preventDefault();for(const[i]of bad)$(i).setAttribute('aria-invalid','true');$('err').textContent=bad.map(x=>x[2]).join(' ');$(bad[0][0]).focus()}
- else if(window.fbq){fbq('track','Lead',{value:sum(),currency:'PKR'})}
+ else{
+  if(window.fbq)fbq('track','Lead',{value:sum(),currency:'PKR'});
+  try{fetch('/api/orders',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({items:rows().map(([id,q])=>({id,name_en:items[id][2],name_ur:items[id][0],unit_price:items[id][1],qty:q})),customer_name:val('c-name'),customer_phone:digits(val('c-phone')),customer_addr:val('c-addr'),note:val('c-note'),delivery_type:home()?'delivery':'pickup'})})}catch{}
+ }
 });
 
 const big=$('player').querySelector('video');

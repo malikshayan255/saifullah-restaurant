@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owner Dashboard · Saif Ullah Restaurant</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4efe6;--card:#fff;--border:#dfd3be;--red:#b91c2e;--navy:#1f1e4d;--green:#0a7454;--gold:#f3ce55;--ink:#1d1b20;--muted:#635a64}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Barlow Semi Condensed",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+[hidden]{display:none!important}
+.pin-screen{min-height:100svh;display:grid;place-items:center;padding:20px;background:var(--navy)}
+.pin-box{width:min(340px,100%);background:#fff;border-radius:20px;padding:24px;text-align:center}
+.pin-box input{width:100%;padding:12px;font-size:20px;text-align:center;letter-spacing:6px;border:2px solid var(--border);border-radius:12px;margin:12px 0}
+.btn{border:0;background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-green{background:var(--green)}
+.btn-red{background:var(--red)}
+.btn-sm{padding:6px 12px;font-size:13px}
+
+.top{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.wrap{width:min(1200px,100% - 28px);margin:18px auto 48px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--border);background:#fff;padding:8px 16px;border-radius:10px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px}
+.stat small{color:var(--muted);font-weight:600;display:block}
+.stat b{font-size:26px;color:var(--navy)}
+
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eee4d3;font-size:14px}
+th{color:var(--muted);font-weight:700}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.p-paid{background:#e4f5ee;color:var(--green)}
+.p-open{background:#fff0f1;color:var(--red)}
+.p-cancelled{background:#eee;color:#666}
+.price-inp{width:84px;padding:5px 8px;border:1.5px solid var(--border);border-radius:8px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="pin-screen" id="pin-screen">
+ <form class="pin-box" id="pin-form">
+  <h2>📊 Owner Dashboard</h2>
+  <p style="color:var(--muted);font-size:13px">Enter Owner PIN (Default: 2580)</p>
+  <input id="pin-inp" type="password" inputmode="numeric" maxlength="10" placeholder="••••" autofocus>
+  <button class="btn" type="submit" style="width:100%;justify-content:center">Unlock</button>
+  <p id="pin-err" style="color:var(--red);font-weight:700;margin-top:8px"></p>
+ </form>
+</div>
+
+<div id="app" hidden>
+ <header class="top">
+  <strong>📊 Saif Ullah Restaurant · Owner Records</strong>
+  <div style="display:flex;gap:8px;align-items:center">
+   <select id="days" style="padding:7px 10px;border-radius:8px;border:0;font-weight:700">
+    <option value="1">Last 24 Hours</option>
+    <option value="7">Last 7 Days</option>
+    <option value="30">Last 30 Days</option>
+   </select>
+   <a class="btn btn-green btn-sm" href="/pos">🍽️ Counter POS</a>
+   <a class="btn btn-sm" href="/" style="background:rgba(255,255,255,.16)">🌐 Website</a>
+  </div>
+ </header>
+
+ <main class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs">
+   <button class="tab active" type="button" data-tab="orders">All Bills &amp; Orders</button>
+   <button class="tab" type="button" data-tab="open">Open Tables (<span id="open-c">0</span>)</button>
+   <button class="tab" type="button" data-tab="menu">Menu Prices</button>
+  </div>
+
+  <div class="card" id="tab-orders"></div>
+  <div class="card" id="tab-open" hidden></div>
+  <div class="card" id="tab-menu" hidden></div>
+ </main>
+</div>
+
+<script>
+let pin = sessionStorage.getItem('saif-admin-pin') || '';
+const $ = id => document.getElementById(id);
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', 'x-admin-pin': pin, ...(opts.headers || {}) }
+  });
+  if (res.status === 401) { sessionStorage.removeItem('saif-admin-pin'); location.reload(); }
+  return res.json();
+}
+
+$('pin-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const val = $('pin-inp').value.trim();
+  const res = await fetch('/api/admin/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: val }) });
+  if (res.ok) { pin = val; sessionStorage.setItem('saif-admin-pin', pin); start(); }
+  else $('pin-err').textContent = 'Wrong Owner PIN';
+});
+
+async function start() {
+  $('pin-screen').hidden = true;
+  $('app').hidden = false;
+  await loadSummary();
+  await loadMenu();
+  setInterval(loadSummary, 15000);
+}
+
+async function loadSummary() {
+  const days = $('days').value;
+  const data = await api(`/api/admin/summary?days=${days}`);
+  const s = data.stats;
+  $('stats').innerHTML = `
+    <div class="stat"><small>Total Paid Sales</small><b>Rs ${s.paid_total}</b></div>
+    <div class="stat"><small>Cash Collected</small><b style="color:var(--green)">Rs ${s.cash_total}</b></div>
+    <div class="stat"><small>Online / Card</small><b style="color:#1d4ed8">Rs ${s.online_total}</b></div>
+    <div class="stat"><small>Open Tables (${s.open_count})</small><b style="color:var(--red)">Rs ${s.open_total}</b></div>
+    <div class="stat"><small>Completed Bills / Web</small><b>${s.paid_count} / ${s.web_count}</b></div>
+  `;
+  $('open-c').textContent = data.open_tables.length;
+
+  $('tab-orders').innerHTML = `<table>
+    <thead><tr><th>Bill #</th><th>Source / Table</th><th>Items</th><th>Total</th><th>Method</th><th>Status</th><th>Time</th><th>Action</th></tr></thead>
+    <tbody>${data.orders.map(o => `<tr>
+      <td><b>${o.order_no}</b></td>
+      <td>${o.table_label}${o.customer_name ? `<br><small>${o.customer_name} ${o.customer_phone}</small>` : ''}</td>
+      <td>${(o.items || []).map(i => `${i.qty}× ${i.name_en}`).join(', ') || '—'}</td>
+      <td><b>Rs ${o.total}</b></td>
+      <td>${o.payment_method || '—'}</td>
+      <td><span class="pill p-${o.status}">${o.status.toUpperCase()}</span></td>
+      <td>${new Date(o.created_at).toLocaleString()}</td>
+      <td>${o.status !== 'cancelled' ? `<button class="btn btn-red btn-sm" data-cancel="${o.id}">Void</button>` : ''}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+
+  $('tab-open').innerHTML = data.open_tables.length ? `<table>
+    <thead><tr><th>Bill #</th><th>Table</th><th>Items</th><th>Running Total</th><th>Opened</th></tr></thead>
+    <tbody>${data.open_tables.map(o => `<tr>
+      <td><b>${o.order_no}</b></td>
+      <td>${o.table_label}</td>
+      <td>${(o.items || []).map(i => `${i.qty}× ${i.name_en}`).join(', ') || 'Empty'}</td>
+      <td><b style="color:var(--red)">Rs ${o.total}</b></td>
+      <td>${new Date(o.created_at).toLocaleTimeString()}</td>
+    </tr>`).join('')}</tbody>
+  </table>` : '<p style="color:var(--muted)">No open tables right now.</p>';
+}
+
+async function loadMenu() {
+  const menu = await api('/api/menu');
+  $('tab-menu').innerHTML = `<table>
+    <thead><tr><th>Category</th><th>Dish (EN)</th><th>Dish (UR)</th><th>Price (Rs)</th><th>Status</th><th>Save</th></tr></thead>
+    <tbody>${menu.map(m => `<tr>
+      <td>${m.cat_en}</td>
+      <td><b>${m.name_en}</b></td>
+      <td>${m.name_ur}</td>
+      <td><input class="price-inp" type="number" value="${m.price}" data-price="${m.id}"></td>
+      <td><button class="btn btn-sm ${m.available ? 'btn-green' : ''}" data-avail="${m.id}" data-val="${m.available}">${m.available ? 'Available' : 'Off'}</button></td>
+      <td><button class="btn btn-sm" data-save-price="${m.id}">Save</button></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+document.addEventListener('click', async e => {
+  const tab = e.target.closest('[data-tab]');
+  if (tab) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === tab));
+    ['orders', 'open', 'menu'].forEach(t => $(`tab-${t}`).hidden = tab.dataset.tab !== t);
+    return;
+  }
+  const c = e.target.closest('[data-cancel]');
+  if (c && confirm('Void/cancel this bill?')) {
+    await api(`/api/admin/orders/${c.dataset.cancel}/cancel`, { method: 'POST' });
+    loadSummary(); return;
+  }
+  const sp = e.target.closest('[data-save-price]');
+  if (sp) {
+    const inp = document.querySelector(`[data-price="${sp.dataset.savePrice}"]`);
+    await api(`/api/admin/menu/${sp.dataset.savePrice}`, { method: 'PUT', body: JSON.stringify({ price: parseInt(inp.value, 10) || 0 }) });
+    sp.textContent = 'Saved ✓'; setTimeout(() => sp.textContent = 'Save', 1500); return;
+  }
+  const av = e.target.closest('[data-avail]');
+  if (av) {
+    const next = av.dataset.val !== 'true';
+    await api(`/api/admin/menu/${av.dataset.avail}`, { method: 'PUT', body: JSON.stringify({ available: next }) });
+    loadMenu();
+  }
+});
+
+$('days').addEventListener('change', loadSummary);
+if (pin) start();
+</script>
+</body>
+</html>

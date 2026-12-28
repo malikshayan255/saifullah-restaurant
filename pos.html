@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Counter POS · Saif Ullah Restaurant</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{
+ --bg:#f4efe6;--card:#fff;--border:#dfd3be;--red:#b91c2e;--navy:#1f1e4d;--green:#0a7454;--gold:#f3ce55;--ink:#1d1b20;--muted:#635a64;
+ --font:"Barlow Semi Condensed","Baloo Bhaijaan 2",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--font);-webkit-font-smoothing:antialiased;user-select:none}
+button{cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+
+/* PIN Screen */
+.pin-screen{min-height:100svh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#1f1e4d,#2d2b6b)}
+.pin-box{width:min(360px,100%);background:#fff;border-radius:24px;padding:24px;text-align:center;box-shadow:0 20px 50px rgb(0 0 0/.35)}
+.pin-box h1{margin:0 0 6px;font-size:22px;color:var(--navy)}
+.pin-box p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin-bottom:18px}
+.pin-dots span{width:18px;height:18px;border-radius:50%;border:2px solid var(--navy);background:#fff}
+.pin-dots span.on{background:var(--navy)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keypad button{height:60px;border:1px solid var(--border);border-radius:14px;background:#faf6ee;font-size:24px;font-weight:700;color:var(--navy)}
+.keypad button:active{background:var(--gold)}
+.pin-err{color:var(--red);font-weight:700;min-height:22px;margin-top:10px;font-size:14px}
+
+/* Top Bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--navy);color:#fff}
+.top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tab-btn{border:0;background:rgba(255,255,255,.14);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.tab-btn.active{background:var(--gold);color:var(--navy)}
+.badge{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;font-weight:800}
+.top-right{display:flex;align-items:center;gap:8px}
+.icon-btn{border:0;background:rgba(255,255,255,.14);color:#fff;padding:9px 12px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none}
+
+/* Tables Grid */
+.tables-wrap{padding:18px;max-width:1280px;margin-inline:auto}
+.tables-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.t-card{border:2px solid var(--green);background:#eef8f4;border-radius:18px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 10px rgb(0 0 0/.05)}
+.t-card.busy{border-color:var(--red);background:#fff1f2}
+.t-code{font-size:28px;font-weight:800;color:var(--navy);line-height:1}
+.t-lbl{font-size:15px;font-weight:700;color:var(--muted)}
+.t-amt{font-size:20px;font-weight:800;color:var(--red)}
+.t-free{font-size:14px;font-weight:700;color:var(--green)}
+
+/* POS Workspace */
+.pos-layout{display:grid;grid-template-columns:1fr;min-height:calc(100svh - 62px)}
+@media(min-width:960px){.pos-layout{grid-template-columns:1.45fr 1fr}}
+.menu-pane{padding:14px;overflow-y:auto}
+.cat-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.cat-strip::-webkit-scrollbar{display:none}
+.cat-pill{flex:none;border:2px solid var(--border);background:#fff;padding:8px 14px;border-radius:14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.cat-pill img{width:28px;height:28px;border-radius:8px;object-fit:cover}
+.cat-pill.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.dish-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:8px}
+.d-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-shadow:0 2px 6px rgb(0 0 0/.04)}
+.d-card.on{border-color:var(--green);background:#f3fbf7}
+.d-top{display:flex;gap:8px;align-items:flex-start}
+.d-img{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;background:#eee}
+.d-name{font-size:15px;font-weight:700;line-height:1.25}
+.d-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.d-bot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.d-price{font-size:16px;font-weight:800;color:var(--navy)}
+.spk-btn{border:0;background:#efe7d8;width:32px;height:32px;border-radius:8px;font-size:16px;display:grid;place-items:center}
+.d-add{border:0;background:var(--green);color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;font-size:16px}
+.step{display:inline-flex;align-items:center;gap:4px;background:#e4f3ec;border-radius:10px;padding:2px}
+.step button{width:32px;height:32px;border:0;border-radius:8px;background:#fff;font-weight:800;font-size:18px;color:var(--navy)}
+.step button.plus{background:var(--green);color:#fff}
+.step output{min-width:22px;text-align:center;font-weight:800}
+
+/* Bill Pane */
+.bill-pane{background:#fff;border-top:2px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:16px}
+@media(min-width:960px){.bill-pane{border-top:0;border-left:2px solid var(--border);position:sticky;top:62px;height:calc(100svh - 62px)}}
+.bill-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:2px solid var(--bg)}
+.bill-title{font-size:20px;font-weight:800;color:var(--navy)}
+.back-btn{border:1.5px solid var(--border);background:var(--bg);padding:7px 14px;border-radius:10px;font-weight:700}
+.bill-items{flex:1;overflow-y:auto;margin:10px 0}
+.b-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px dashed var(--border)}
+.b-name{font-weight:700;font-size:15px}
+.b-price{font-size:13px;color:var(--muted)}
+.bill-foot{border-top:2px solid var(--navy);padding-top:12px}
+.total-row{display:flex;align-items:center;justify-content:space-between;font-size:26px;font-weight:800;color:var(--navy);margin-bottom:12px}
+.act-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act-btn{border:0;border-radius:14px;padding:14px 8px;font-weight:800;font-size:15px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px}
+.act-print{background:var(--navy)}
+.act-cash{background:var(--green)}
+.act-online{background:#1d4ed8}
+
+/* Web Orders */
+.web-list{padding:18px;max-width:960px;margin-inline:auto;display:grid;gap:12px}
+.w-card{background:#fff;border:2px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:10px}
+.w-card.open{border-color:var(--red);background:#fff8f8}
+.w-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.w-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Thermal Print Area */
+#print-area{display:none}
+@media print{
+ body>*:not(#print-area){display:none!important}
+ #print-area{display:block!important;width:76mm;font-family:monospace;font-size:12px;color:#000;padding:4mm}
+ #print-area h2{text-align:center;margin:0 0 4px;font-size:16px}
+ #print-area p{margin:2px 0;text-align:center}
+ #print-area table{width:100%;border-collapse:collapse;margin:8px 0}
+ #print-area td{padding:3px 0;border-bottom:1px dashed #999}
+ #print-area .tot{font-size:16px;font-weight:700;text-align:right;margin-top:6px}
+}
+</style>
+</head>
+<body>
+
+<div class="pin-screen" id="pin-screen">
+ <div class="pin-box">
+  <h1>🍽️ Counter POS</h1>
+  <p>Enter 4-digit PIN (Default: 1234)</p>
+  <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>
+  <div class="keypad" id="keypad">
+   <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+   <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+   <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+   <button type="button" data-k="C">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="OK">✓</button>
+  </div>
+  <div class="pin-err" id="pin-err"></div>
+ </div>
+</div>
+
+<div id="app" hidden>
+ <header class="top">
+  <div class="top-left">
+   <button class="tab-btn active" type="button" data-view="tables">🍽️ <span id="t-tables">Tables</span></button>
+   <button class="tab-btn" type="button" data-view="web">📱 <span id="t-web">Online Orders</span> <span class="badge" id="web-badge" hidden>0</span></button>
+  </div>
+  <div class="top-right">
+   <button class="icon-btn" type="button" id="lang-btn">اردو / EN</button>
+   <button class="icon-btn" type="button" id="sound-btn">🔔 Sound ON</button>
+   <a class="icon-btn" href="/admin">📊 Owner</a>
+  </div>
+ </header>
+
+ <section class="tables-wrap" id="view-tables">
+  <div class="tables-grid" id="tables-grid"></div>
+ </section>
+
+ <section class="pos-layout" id="view-pos" hidden>
+  <div class="menu-pane">
+   <div class="cat-strip" id="cat-strip"></div>
+   <div class="dish-grid" id="dish-grid"></div>
+  </div>
+  <aside class="bill-pane">
+   <div>
+    <div class="bill-head">
+     <span class="bill-title" id="bill-table-title">Table</span>
+     <div style="display:flex;gap:6px">
+      <button class="spk-btn" type="button" id="speak-bill" title="Read Bill Aloud">🔊</button>
+      <button class="back-btn" type="button" id="back-tables">← Tables</button>
+     </div>
+    </div>
+    <div class="bill-items" id="bill-items"></div>
+   </div>
+   <div class="bill-foot">
+    <div class="total-row"><span>Total</span><span id="bill-total">Rs 0</span></div>
+    <div class="act-grid">
+     <button class="act-btn act-print" type="button" id="btn-print"><span>🖨️</span><span>Print</span></button>
+     <button class="act-btn act-cash" type="button" id="btn-cash"><span>💵</span><span>Cash Paid</span></button>
+     <button class="act-btn act-online" type="button" id="btn-online"><span>📱</span><span>Online</span></button>
+    </div>
+   </div>
+  </aside>
+ </section>
+
+ <section class="web-list" id="view-web" hidden></section>
+</div>
+
+<div id="print-area"></div>
+
+<script>
+let pin = sessionStorage.getItem('saif-pos-pin') || '';
+let lang = 'en';
+let soundOn = true;
+let menu = [];
+let tables = [];
+let webOrders = [];
+let activeCat = 'all';
+let currentOrder = null;
+let lastWebCount = 0;
+
+const $ = id => document.getElementById(id);
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === 'ur' ? 'ur-PK' : 'en-PK';
+  u.rate = 0.92;
+  speechSynthesis.speak(u);
+}
+
+function chime() {
+  if (!soundOn) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.15);
+    g.gain.setValueAtTime(0.25, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.5);
+  } catch {}
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', 'x-pos-pin': pin, ...(opts.headers || {}) }
+  });
+  if (res.status === 401) { sessionStorage.removeItem('saif-pos-pin'); location.reload(); }
+  return res.json();
+}
+
+// Keypad login
+let entered = '';
+function updateDots() {
+  [...$('pin-dots').children].forEach((s, i) => s.classList.toggle('on', i < entered.length));
+}
+$('keypad').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.k;
+  $('pin-err').textContent = '';
+  if (k === 'C') { entered = entered.slice(0, -1); updateDots(); return; }
+  if (k === 'OK' || (entered.length === 3 && /^\d$/.test(k))) {
+    if (/^\d$/.test(k)) entered += k;
+    updateDots();
+    if (entered.length < 4) return;
+    const r = await fetch('/api/pos/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: entered }) });
+    if (r.ok) {
+      pin = entered;
+      sessionStorage.setItem('saif-pos-pin', pin);
+      startApp();
+    } else {
+      $('pin-err').textContent = 'Wrong PIN';
+      entered = ''; updateDots();
+    }
+    return;
+  }
+  if (/^\d$/.test(k) && entered.length < 4) { entered += k; updateDots(); }
+});
+
+async function startApp() {
+  $('pin-screen').hidden = true;
+  $('app').hidden = false;
+  menu = await api('/api/menu');
+  await refreshAll();
+  setInterval(refreshAll, 8000);
+}
+
+async function refreshAll() {
+  tables = await api('/api/pos/tables');
+  webOrders = await api('/api/pos/web-orders');
+  const openWeb = webOrders.filter(o => o.status === 'open');
+  if (openWeb.length > lastWebCount) {
+    chime();
+    speak(lang === 'ur' ? 'نیا آن لائن آرڈر آیا ہے' : 'New online order received');
+  }
+  lastWebCount = openWeb.length;
+  $('web-badge').textContent = openWeb.length;
+  $('web-badge').hidden = openWeb.length === 0;
+  renderTables();
+  renderWebOrders();
+}
+
+function renderTables() {
+  $('tables-grid').innerHTML = tables.map(t => {
+    const o = t.open_order;
+    const busy = o && o.total > 0;
+    return `<button class="t-card${busy ? ' busy' : ''}" type="button" data-table="${t.id}">
+      <div class="t-code">${t.code}</div>
+      <div class="t-lbl">${lang === 'ur' ? t.label_ur : t.label_en}</div>
+      ${busy ? `<div class="t-amt">Rs ${o.total}</div>` : `<div class="t-free">${lang === 'ur' ? 'خالی' : 'Free'}</div>`}
+    </button>`;
+  }).join('');
+}
+
+function renderCats() {
+  const seen = new Map();
+  for (const m of menu) {
+    if (!seen.has(m.category)) seen.set(m.category, { k: m.category, en: m.cat_en, ur: m.cat_ur, img: m.img });
+  }
+  const pills = [`<button class="cat-pill${activeCat === 'all' ? ' active' : ''}" type="button" data-cat="all">${lang === 'ur' ? 'سب' : 'All'}</button>`];
+  for (const c of seen.values()) {
+    pills.push(`<button class="cat-pill${activeCat === c.k ? ' active' : ''}" type="button" data-cat="${c.k}">${c.img ? `<img src="${c.img}" alt="">` : ''}<span>${lang === 'ur' ? c.ur : c.en}</span></button>`);
+  }
+  $('cat-strip').innerHTML = pills.join('');
+}
+
+function renderDishes() {
+  const itemMap = new Map((currentOrder?.items || []).map(i => [i.menu_item_id, i.qty]));
+  const list = menu.filter(m => m.available && m.price > 0 && (activeCat === 'all' || m.category === activeCat));
+  $('dish-grid').innerHTML = list.map(m => {
+    const q = itemMap.get(m.id) || 0;
+    return `<div class="d-card${q ? ' on' : ''}">
+      <div class="d-top">
+        ${m.img ? `<img class="d-img" src="${m.img}" alt="">` : ''}
+        <div style="flex:1">
+          <div class="d-name">${lang === 'ur' ? m.name_ur : m.name_en}</div>
+          <div class="d-sub">${lang === 'ur' ? m.name_en : m.name_ur}</div>
+        </div>
+        <button class="spk-btn" type="button" data-speak="${m.id}">🔊</button>
+      </div>
+      <div class="d-bot">
+        <span class="d-price">Rs ${m.price}</span>
+        ${q ? `<div class="step"><button type="button" data-chg="-1" data-id="${m.id}">−</button><output>${q}</output><button class="plus" type="button" data-chg="1" data-id="${m.id}">+</button></div>` : `<button class="d-add" type="button" data-chg="1" data-id="${m.id}">+</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderBill() {
+  if (!currentOrder) return;
+  $('bill-table-title').textContent = `${currentOrder.table_label} · #${currentOrder.order_no}`;
+  const items = currentOrder.items || [];
+  $('bill-items').innerHTML = items.length ? items.map(it => `<div class="b-row">
+    <div><div class="b-name">${lang === 'ur' ? it.name_ur : it.name_en}</div><div class="b-price">Rs ${it.unit_price} × ${it.qty} = Rs ${it.line_total}</div></div>
+    <div class="step"><button type="button" data-chg="-1" data-id="${it.menu_item_id}">−</button><output>${it.qty}</output><button class="plus" type="button" data-chg="1" data-id="${it.menu_item_id}">+</button></div>
+  </div>`).join('') : `<p style="text-align:center;color:var(--muted);padding:32px 0">${lang === 'ur' ? 'ڈش شامل کرنے کے لیے + دبائیں' : 'Tap + on any dish to add'}</p>`;
+  $('bill-total').textContent = `Rs ${currentOrder.total || 0}`;
+}
+
+function renderWebOrders() {
+  $('view-web').innerHTML = webOrders.length ? webOrders.map(o => `<div class="w-card${o.status === 'open' ? ' open' : ''}">
+    <div class="w-head">
+      <div><strong>${o.order_no}</strong> · ${o.table_label} · <span style="color:var(--red);font-weight:800">Rs ${o.total}</span></div>
+      <span style="font-size:13px;font-weight:700">${o.status.toUpperCase()}</span>
+    </div>
+    <div style="font-size:14px">${o.customer_name || 'Customer'} · ${o.customer_phone || ''} ${o.customer_addr ? '· ' + o.customer_addr : ''}</div>
+    <div style="font-size:14px;color:var(--muted)">${(o.items || []).map(i => `${i.qty}× ${lang === 'ur' ? i.name_ur : i.name_en}`).join(', ')}</div>
+    <div class="w-actions">
+      <button class="spk-btn" type="button" data-speak-web="${o.id}" style="width:auto;padding:0 12px">🔊 Read</button>
+      ${o.status === 'open' ? `<button class="d-add" type="button" data-web-pay="${o.id}">💵 Mark Paid</button>` : ''}
+    </div>
+  </div>`).join('') : `<p style="text-align:center;color:var(--muted);padding:40px">No online orders in the last 24 hours.</p>`;
+}
+
+function showView(v) {
+  $('view-tables').hidden = v !== 'tables';
+  $('view-pos').hidden = v !== 'pos';
+  $('view-web').hidden = v !== 'web';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v || (v === 'pos' && b.dataset.view === 'tables')));
+}
+
+document.addEventListener('click', async e => {
+  const tb = e.target.closest('[data-view]');
+  if (tb) { showView(tb.dataset.view); return; }
+
+  const tc = e.target.closest('[data-table]');
+  if (tc) {
+    currentOrder = await api(`/api/pos/tables/${tc.dataset.table}/open`, { method: 'POST' });
+    renderCats(); renderDishes(); renderBill(); showView('pos'); return;
+  }
+
+  const cp = e.target.closest('[data-cat]');
+  if (cp) { activeCat = cp.dataset.cat; renderCats(); renderDishes(); return; }
+
+  const sp = e.target.closest('[data-speak]');
+  if (sp) {
+    const m = menu.find(x => x.id === sp.dataset.speak);
+    if (m) speak(lang === 'ur' ? `${m.name_ur}، ${m.price} روپے` : `${m.name_en}, ${m.price} rupees`);
+    return;
+  }
+
+  const chg = e.target.closest('[data-chg]');
+  if (chg && currentOrder) {
+    const id = chg.dataset.id, delta = parseInt(chg.dataset.chg, 10);
+    const items = [...(currentOrder.items || [])];
+    const idx = items.findIndex(i => i.menu_item_id === id);
+    if (idx >= 0) {
+      items[idx].qty += delta;
+      if (items[idx].qty <= 0) items.splice(idx, 1);
+    } else if (delta > 0) {
+      const m = menu.find(x => x.id === id);
+      if (m) items.push({ menu_item_id: m.id, name_en: m.name_en, name_ur: m.name_ur, unit_price: m.price, qty: 1 });
+    }
+    currentOrder = await api(`/api/pos/orders/${currentOrder.id}/items`, { method: 'PUT', body: JSON.stringify({ items }) });
+    renderDishes(); renderBill(); refreshAll(); return;
+  }
+
+  const sw = e.target.closest('[data-speak-web]');
+  if (sw) {
+    const o = webOrders.find(x => String(x.id) === sw.dataset.speakWeb);
+    if (o) speak(`${o.table_label}, ${(o.items || []).map(i => `${i.qty} ${lang === 'ur' ? i.name_ur : i.name_en}`).join(', ')}. Total ${o.total} rupees`);
+    return;
+  }
+
+  const wp = e.target.closest('[data-web-pay]');
+  if (wp) {
+    await api(`/api/pos/web-orders/${wp.dataset.webPay}/status`, { method: 'POST', body: JSON.stringify({ status: 'paid', payment_method: 'cash' }) });
+    await refreshAll(); return;
+  }
+});
+
+$('back-tables').addEventListener('click', () => { currentOrder = null; showView('tables'); refreshAll(); });
+$('lang-btn').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ur' : 'en';
+  document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+  renderTables(); renderCats(); renderDishes(); renderBill(); renderWebOrders();
+});
+$('sound-btn').addEventListener('click', () => { soundOn = !soundOn; $('sound-btn').textContent = soundOn ? '🔔 Sound ON' : '🔕 Muted'; });
+$('speak-bill').addEventListener('click', () => {
+  if (!currentOrder) return;
+  const txt = (currentOrder.items || []).map(i => `${i.qty} ${lang === 'ur' ? i.name_ur : i.name_en}`).join(', ');
+  speak(txt ? `${currentOrder.table_label}: ${txt}. Total ${currentOrder.total} rupees` : 'Bill is empty');
+});
+
+$('btn-print').addEventListener('click', () => {
+  if (!currentOrder) return;
+  const items = currentOrder.items || [];
+  $('print-area').innerHTML = `<h2>Saif Ullah Restaurant</h2><p>Brahma Bahtar Rd · Open 24/7<br>0329-9586977</p><hr>
+    <p><b>${currentOrder.table_label}</b> · #${currentOrder.order_no}<br>${new Date().toLocaleString()}</p>
+    <table>${items.map(i => `<tr><td>${i.qty}x ${i.name_en}</td><td style="text-align:right">Rs ${i.line_total}</td></tr>`).join('')}</table>
+    <div class="tot">TOTAL: Rs ${currentOrder.total}</div><p style="margin-top:8px">Thank you!</p>`;
+  window.print();
+});
+
+async function payOrder(method) {
+  if (!currentOrder || !(currentOrder.items || []).length) return;
+  await api(`/api/pos/orders/${currentOrder.id}/pay`, { method: 'POST', body: JSON.stringify({ payment_method: method }) });
+  speak(lang === 'ur' ? `بل ادا ہو گیا، ${currentOrder.total} روپے` : `Paid ${currentOrder.total} rupees`);
+  currentOrder = null; showView('tables'); await refreshAll();
+}
+$('btn-cash').addEventListener('click', () => payOrder('cash'));
+$('btn-online').addEventListener('click', () => payOrder('online'));
+
+if (pin) startApp();
+</script>
+</body>
+</html>

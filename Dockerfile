@@ -1,4 +1,6 @@
-FROM caddy:2-alpine
-WORKDIR /srv
+FROM node:20-alpine
+WORKDIR /app
+COPY package.json ./
+RUN npm install --omit=dev
 COPY . .
-CMD ["sh", "-c", "caddy file-server --root /srv --listen :${PORT:-8080}"]
+CMD ["node", "server.js"]
