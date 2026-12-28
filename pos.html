@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ur" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>Counter POS · Saif Ullah Restaurant</title>
+<title>کاؤنٹر پی او ایس · سیف اللہ ریسٹورنٹ</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="preload" href="fonts/baloo-ar.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Baloo Bhaijaan 2";src:url(fonts/baloo-ar.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 :root{
  --bg:#f4efe6;--card:#fff;--border:#dfd3be;--red:#b91c2e;--navy:#1f1e4d;--green:#0a7454;--gold:#f3ce55;--ink:#1d1b20;--muted:#635a64;
- --font:"Barlow Semi Condensed","Baloo Bhaijaan 2",system-ui,sans-serif;
+ --font:"Baloo Bhaijaan 2","Barlow Semi Condensed",system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 var(--font);-webkit-font-smoothing:antialiased;user-select:none}
@@ -116,10 +118,10 @@ button{cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 
 <div class="pin-screen" id="pin-screen">
  <div class="pin-box">
-  <h1>🍽️ Counter POS</h1>
-  <p>Enter 4-digit PIN (Default: 1234)</p>
+  <h1>🍽️ کاؤنٹر پی او ایس</h1>
+  <p>4 ہندسوں کا پن درج کریں (1234)</p>
   <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>
-  <div class="keypad" id="keypad">
+  <div class="keypad" id="keypad" dir="ltr">
    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
@@ -132,13 +134,13 @@ button{cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 <div id="app" hidden>
  <header class="top">
   <div class="top-left">
-   <button class="tab-btn active" type="button" data-view="tables">🍽️ <span id="t-tables">Tables</span></button>
-   <button class="tab-btn" type="button" data-view="web">📱 <span id="t-web">Online Orders</span> <span class="badge" id="web-badge" hidden>0</span></button>
+   <button class="tab-btn active" type="button" data-view="tables">🍽️ <span id="t-tables">میزیں</span></button>
+   <button class="tab-btn" type="button" data-view="web">📱 <span id="t-web">آن لائن آرڈر</span> <span class="badge" id="web-badge" hidden>0</span></button>
   </div>
   <div class="top-right">
-   <button class="icon-btn" type="button" id="lang-btn">اردو / EN</button>
-   <button class="icon-btn" type="button" id="sound-btn">🔔 Sound ON</button>
-   <a class="icon-btn" href="/admin">📊 Owner</a>
+   <button class="icon-btn" type="button" id="lang-btn">English</button>
+   <button class="icon-btn" type="button" id="sound-btn">🔔 آواز چالو</button>
+   <a class="icon-btn" href="/admin">📊 مالک</a>
   </div>
  </header>
 
@@ -154,20 +156,20 @@ button{cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
   <aside class="bill-pane">
    <div>
     <div class="bill-head">
-     <span class="bill-title" id="bill-table-title">Table</span>
+     <span class="bill-title" id="bill-table-title">ٹیبل</span>
      <div style="display:flex;gap:6px">
-      <button class="spk-btn" type="button" id="speak-bill" title="Read Bill Aloud">🔊</button>
-      <button class="back-btn" type="button" id="back-tables">← Tables</button>
+      <button class="spk-btn" type="button" id="speak-bill" title="بل سنیں">🔊</button>
+      <button class="back-btn" type="button" id="back-tables">← میزیں</button>
      </div>
     </div>
     <div class="bill-items" id="bill-items"></div>
    </div>
    <div class="bill-foot">
-    <div class="total-row"><span>Total</span><span id="bill-total">Rs 0</span></div>
+    <div class="total-row"><span id="t-total">کل رقم</span><span id="bill-total" dir="ltr">Rs 0</span></div>
     <div class="act-grid">
-     <button class="act-btn act-print" type="button" id="btn-print"><span>🖨️</span><span>Print</span></button>
-     <button class="act-btn act-cash" type="button" id="btn-cash"><span>💵</span><span>Cash Paid</span></button>
-     <button class="act-btn act-online" type="button" id="btn-online"><span>📱</span><span>Online</span></button>
+     <button class="act-btn act-print" type="button" id="btn-print"><span>🖨️</span><span id="t-print">پرنٹ بل</span></button>
+     <button class="act-btn act-cash" type="button" id="btn-cash"><span>💵</span><span id="t-cash">نقد ادا</span></button>
+     <button class="act-btn act-online" type="button" id="btn-online"><span>📱</span><span id="t-online">آن لائن</span></button>
     </div>
    </div>
   </aside>
@@ -180,7 +182,7 @@ button{cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 
 <script>
 let pin = sessionStorage.getItem('saif-pos-pin') || '';
-let lang = 'en';
+let lang = 'ur';
 let soundOn = true;
 let menu = [];
 let tables = [];
@@ -245,7 +247,7 @@ $('keypad').addEventListener('click', async e => {
       sessionStorage.setItem('saif-pos-pin', pin);
       startApp();
     } else {
-      $('pin-err').textContent = 'Wrong PIN';
+      $('pin-err').textContent = lang === 'ur' ? 'غلط پن' : 'Wrong PIN';
       entered = ''; updateDots();
     }
     return;
@@ -342,11 +344,11 @@ function renderWebOrders() {
     <div style="font-size:14px">${o.customer_name || 'Customer'} · ${o.customer_phone || ''} ${o.customer_addr ? '· ' + o.customer_addr : ''}</div>
     <div style="font-size:14px;color:var(--muted)">${(o.items || []).map(i => `${i.qty}× ${lang === 'ur' ? i.name_ur : i.name_en}`).join(', ')}</div>
     <div class="w-actions">
-      <button class="spk-btn" type="button" data-speak-web="${o.id}" style="width:auto;padding:0 12px">🔊 Read</button>
-      <button class="spk-btn" type="button" data-print-web="${o.id}" style="width:auto;padding:0 12px">🖨️ Print</button>
-      ${o.status === 'open' ? `<button class="d-add" type="button" data-web-pay="${o.id}">💵 Mark Paid</button>` : ''}
+      <button class="spk-btn" type="button" data-speak-web="${o.id}" style="width:auto;padding:0 12px">${lang === 'ur' ? '🔊 سنیں' : '🔊 Read'}</button>
+      <button class="spk-btn" type="button" data-print-web="${o.id}" style="width:auto;padding:0 12px">${lang === 'ur' ? '🖨️ پرنٹ' : '🖨️ Print'}</button>
+      ${o.status === 'open' ? `<button class="d-add" type="button" data-web-pay="${o.id}">${lang === 'ur' ? '💵 نقد وصول' : '💵 Mark Paid'}</button>` : ''}
     </div>
-  </div>`).join('') : `<p style="text-align:center;color:var(--muted);padding:40px">No online orders in the last 24 hours.</p>`;
+  </div>`).join('') : `<p style="text-align:center;color:var(--muted);padding:40px">${lang === 'ur' ? 'آخری 24 گھنٹوں میں کوئی آن لائن آرڈر نہیں ہے۔' : 'No online orders in the last 24 hours.'}</p>`;
 }
 
 function showView(v) {
@@ -420,12 +422,27 @@ document.addEventListener('click', async e => {
 });
 
 $('back-tables').addEventListener('click', () => { currentOrder = null; showView('tables'); refreshAll(); });
+function applyPosLang() {
+  const ur = lang === 'ur';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = ur ? 'rtl' : 'ltr';
+  $('t-tables').textContent = ur ? 'میزیں' : 'Tables';
+  $('t-web').textContent = ur ? 'آن لائن آرڈر' : 'Online Orders';
+  $('lang-btn').textContent = ur ? 'English' : 'اردو';
+  $('sound-btn').textContent = soundOn ? (ur ? '🔔 آواز چالو' : '🔔 Sound ON') : (ur ? '🔕 آواز بند' : '🔕 Muted');
+  $('back-tables').textContent = ur ? '← میزیں' : '← Tables';
+  $('t-total').textContent = ur ? 'کل رقم' : 'Total';
+  $('t-print').textContent = ur ? 'پرنٹ بل' : 'Print';
+  $('t-cash').textContent = ur ? 'نقد ادا' : 'Cash Paid';
+  $('t-online').textContent = ur ? 'آن لائن' : 'Online';
+}
+
 $('lang-btn').addEventListener('click', () => {
   lang = lang === 'en' ? 'ur' : 'en';
-  document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+  applyPosLang();
   renderTables(); renderCats(); renderDishes(); renderBill(); renderWebOrders();
 });
-$('sound-btn').addEventListener('click', () => { soundOn = !soundOn; $('sound-btn').textContent = soundOn ? '🔔 Sound ON' : '🔕 Muted'; });
+$('sound-btn').addEventListener('click', () => { soundOn = !soundOn; applyPosLang(); });
 $('speak-bill').addEventListener('click', () => {
   if (!currentOrder) return;
   const txt = (currentOrder.items || []).map(i => `${i.qty} ${lang === 'ur' ? i.name_ur : i.name_en}`).join(', ');
