@@ -37,21 +37,21 @@ const SEED_MENU = [
   ['mandi 2 persons', 'mandi', 'Arabic Mandi', 'عربی مندی', 'Arabic mandi, 2 persons', 'عربی مندی (2 افراد)', 'Half chicken and full rice', 'آدھا چکن اور فل چاول', 1699, 'img/platter-l.jpg', 7],
   ['mandi 4 persons', 'mandi', 'Arabic Mandi', 'عربی مندی', 'Arabic mandi, 4 persons', 'عربی مندی (4 افراد)', 'Full chicken and rice', 'فل چکن اور چاول', 2999, 'img/platter-l.jpg', 8],
   // Barbecue
-  ['bbq Chicken boti', 'bbq', 'Barbecue', 'باربی کیو', 'Chicken boti', 'چکن بوٹی', '', '', 399, 'img/tikka.jpg', 9],
-  ['bbq Achari boti', 'bbq', 'Barbecue', 'باربی کیو', 'Achari boti', 'اچاری بوٹی', '', '', 449, 'img/tikka.jpg', 10],
-  ['bbq Angara boti', 'bbq', 'Barbecue', 'باربی کیو', 'Angara boti', 'انگارہ بوٹی', '', '', 449, 'img/tikka.jpg', 11],
-  ['bbq Green boti', 'bbq', 'Barbecue', 'باربی کیو', 'Green boti', 'گرین بوٹی', '', '', 549, 'img/tikka.jpg', 12],
-  ['bbq Malai boti', 'bbq', 'Barbecue', 'باربی کیو', 'Malai boti', 'ملائی بوٹی', '', '', 449, 'img/tikka.jpg', 13],
-  ['bbq Bihari boti', 'bbq', 'Barbecue', 'باربی کیو', 'Bihari boti', 'بِہاری بوٹی', '', '', 449, 'img/tikka.jpg', 14],
-  ['bbq Chest piece', 'bbq', 'Barbecue', 'باربی کیو', 'Chicken chest piece', 'چکن چیسٹ پیس', '', '', 499, 'img/tikka.jpg', 15],
-  ['bbq Leg piece', 'bbq', 'Barbecue', 'باربی کیو', 'Leg piece', 'لیگ پیس', '', '', 499, 'img/tikka.jpg', 16],
-  ['bbq Chicken wings', 'bbq', 'Barbecue', 'باربی کیو', 'Chicken wings', 'چکن ونگز', '', '', 399, 'img/tikka.jpg', 17],
-  ['bbq Chicken kabab', 'bbq', 'Barbecue', 'باربی کیو', 'Chicken kabab', 'چکن کباب', '', '', 349, 'img/kebab.jpg', 18],
-  ['bbq Beef kabab', 'bbq', 'Barbecue', 'باربی کیو', 'Beef kabab', 'بیف کباب', '', '', 399, 'img/kebab.jpg', 19],
-  ['bbq Beef tikka', 'bbq', 'Barbecue', 'باربی کیو', 'Beef tikka', 'بیف تکہ', '', '', 449, 'img/tikka.jpg', 20],
-  ['bbq Afghani tikka', 'bbq', 'Barbecue', 'باربی کیو', 'Afghani tikka', 'افغانی تکہ', '', '', 449, 'img/tikka.jpg', 21],
-  ['bbq Fish tikka', 'bbq', 'Barbecue', 'باربی کیو', 'Fish tikka', 'فش تکہ', '', '', 549, 'img/tikka.jpg', 22],
-  ['bbq Quail', 'bbq', 'Barbecue', 'باربی کیو', 'Quail', 'بٹیر', '', '', 249, 'img/tikka.jpg', 23],
+  ['bbq Chicken boti', 'bbq', 'Barbecue', 'باربی کیو', 'Chicken boti (4 pcs)', 'چکن بوٹی (4 پیس)', '', '', 399, 'img/tikka.jpg', 9],
+  ['bbq Achari boti', 'bbq', 'Barbecue', 'باربی کیو', 'Achari boti (4 pcs)', 'اچاری بوٹی (4 پیس)', '', '', 449, 'img/tikka.jpg', 10],
+  ['bbq Angara boti', 'bbq', 'Barbecue', 'باربی کیو', 'Angara boti (4 pcs)', 'انگارہ بوٹی (4 پیس)', '', '', 449, 'img/tikka.jpg', 11],
+  ['bbq Green boti', 'bbq', 'Barbecue', 'باربی کیو', 'Green boti (4 pcs)', 'گرین بوٹی (4 پیس)', '', '', 549, 'img/tikka.jpg', 12],
+  ['bbq Malai boti', 'bbq', 'Barbecue', 'باربی کیو', 'Malai boti (4 pcs)', 'ملائی بوٹی (4 پیس)', '', '', 449, 'img/tikka.jpg', 13],
+  ['bbq Bihari boti', 'bbq', 'Barbecue', 'باربی کیو', 'Bihari boti (4 pcs)', 'بِہاری بوٹی (4 پیس)', '', '', 449, 'img/tikka.jpg', 14],
+  ['bbq Chest piece', 'bbq', 'Barbecue', 'باربی کیو', 'Chest piece (1 pc)', 'چکن چیسٹ پیس (1 پیس)', '', '', 449, 'img/tikka.jpg', 15],
+  ['bbq Leg piece', 'bbq', 'Barbecue', 'باربی کیو', 'Leg piece (1 pc)', 'لیگ پیس (1 پیس)', '', '', 399, 'img/tikka.jpg', 16],
+  ['bbq Chicken wings', 'bbq', 'Barbecue', 'باربی کیو', 'Chicken wings (4 pcs)', 'چکن ونگز (4 پیس)', '', '', 399, 'img/tikka.jpg', 17],
+  ['bbq Chicken kabab', 'bbq', 'Barbecue', 'باربی کیو', 'Chicken kabab (1 pc)', 'چکن کباب (1 پیس)', '', '', 199, 'img/kebab.jpg', 18],
+  ['bbq Beef kabab', 'bbq', 'Barbecue', 'باربی کیو', 'Beef kabab (1 pc)', 'بیف کباب (1 پیس)', '', '', 249, 'img/kebab.jpg', 19],
+  ['bbq Beef tikka', 'bbq', 'Barbecue', 'باربی کیو', 'Beef tikka (4 pcs)', 'بیف تکہ (4 پیس)', '', '', 499, 'img/tikka.jpg', 20],
+  ['bbq Afghani tikka', 'bbq', 'Barbecue', 'باربی کیو', 'Afghani tikka (4 pcs)', 'افغانی تکہ (4 پیس)', '', '', 549, 'img/tikka.jpg', 21],
+  ['bbq Fish tikka', 'bbq', 'Barbecue', 'باربی کیو', 'Fish tikka (4 pcs)', 'فش تکہ (4 پیس)', '', '', 499, 'img/tikka.jpg', 22],
+  ['bbq Quail', 'bbq', 'Barbecue', 'باربی کیو', 'Quail (1 pc)', 'بٹیر (1 پیس)', '', '', 249, 'img/tikka.jpg', 23],
   // Fried Chicken Boti
   ['fry Dozen', 'fry', 'Fried Chicken Boti', 'چکن بوٹی فرائی', 'Fried chicken boti, Dozen', 'چکن بوٹی فرائی، درجن', '', '', 3999, 'img/tikka-l.jpg', 24],
   ['fry Half dozen', 'fry', 'Fried Chicken Boti', 'چکن بوٹی فرائی', 'Fried chicken boti, Half dozen', 'چکن بوٹی فرائی، آدھا درجن', '', '', 1999, 'img/tikka-l.jpg', 25],
@@ -79,9 +79,10 @@ const SEED_MENU = [
   ['salan Katwa gosht', 'salan', 'Curries', 'سالن', 'Katwa gosht', 'کٹوا گوشت', '', '', 599, 'img/karahi-l.jpg', 45],
   ['salan Namkeen rosh', 'salan', 'Curries', 'سالن', 'Namkeen rosh', 'نمکین روش', '', '', 1199, 'img/karahi-l.jpg', 46],
   // Rice
-  ['rice Chicken biryani', 'rice', 'Rice', 'چاول', 'Chicken biryani', 'چکن بریانی', '', '', 699, 'img/platter-l.jpg', 47],
-  ['rice Kabuli pulao', 'rice', 'Rice', 'چاول', 'Kabuli pulao', 'کابلی پلاؤ', '', '', 899, 'img/platter-l.jpg', 48],
-  ['rice Half Kabuli', 'rice', 'Rice', 'چاول', 'Half Kabuli pulao', 'ہاف کابلی پلاؤ', '', '', 499, 'img/platter-l.jpg', 49],
+  ['rice Chicken biryani', 'rice', 'Rice', 'چاول', 'Chicken biryani (Full)', 'چکن بریانی (فل پلیٹ)', '', '', 649, 'img/platter-l.jpg', 47],
+  ['rice Chicken biryani half', 'rice', 'Rice', 'چاول', 'Chicken biryani (Half)', 'چکن بریانی (ہاف پلیٹ)', '', '', 399, 'img/platter-l.jpg', 48],
+  ['rice Kabuli pulao', 'rice', 'Rice', 'چاول', 'Kabuli pulao', 'کابلی پلاؤ', '', '', 899, 'img/platter-l.jpg', 49],
+  ['rice Half Kabuli', 'rice', 'Rice', 'چاول', 'Half Kabuli pulao', 'ہاف کابلی پلاؤ', '', '', 499, 'img/platter-l.jpg', 50],
   // Daal & Sabzi
   ['daal Daal mash', 'daal', 'Daal & Sabzi', 'دال اور سبزی', 'Daal mash', 'دال ماش', '', '', 249, 'img/daal.jpg', 50],
   ['daal Shahi mash', 'daal', 'Daal & Sabzi', 'دال اور سبزی', 'Shahi daal mash', 'شاہی دال ماش', '', '', 299, 'img/daal.jpg', 51],
@@ -171,15 +172,13 @@ export async function initDb() {
     );
   `);
 
-  const { rows: mCount } = await pool.query('SELECT COUNT(*)::int AS c FROM menu_items');
-  if (mCount[0].c === 0) {
-    for (const row of SEED_MENU) {
-      await pool.query(
-        `INSERT INTO menu_items (id, category, cat_en, cat_ur, name_en, name_ur, desc_en, desc_ur, price, img, sort_order)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (id) DO NOTHING`,
-        row
-      );
-    }
+  for (const row of SEED_MENU) {
+    await pool.query(
+      `INSERT INTO menu_items (id, category, cat_en, cat_ur, name_en, name_ur, desc_en, desc_ur, price, img, sort_order)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+       ON CONFLICT (id) DO UPDATE SET name_en = EXCLUDED.name_en, name_ur = EXCLUDED.name_ur, price = EXCLUDED.price, sort_order = EXCLUDED.sort_order`,
+      row
+    );
   }
 
   const { rows: tCount } = await pool.query('SELECT COUNT(*)::int AS c FROM restaurant_tables');
