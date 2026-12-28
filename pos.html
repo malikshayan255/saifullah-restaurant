@@ -39,7 +39,8 @@ button{cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 /* Tables Grid */
 .tables-wrap{padding:18px;max-width:1280px;margin-inline:auto}
 .tables-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
-.t-card{border:2px solid var(--green);background:#eef8f4;border-radius:18px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 10px rgb(0 0 0/.05)}
+.t-card{border:2px solid var(--green);background:#eef8f4;border-radius:18px;padding:18px 14px;text-align:center;display:flex;flex-direction:column;gap:8px;box-shadow:0 3px 10px rgb(0 0 0/.05);transition:transform .12s,box-shadow .12s}
+.t-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgb(0 0 0/.1)}
 .t-card.busy{border-color:var(--red);background:#fff1f2}
 .t-code{font-size:28px;font-weight:800;color:var(--navy);line-height:1}
 .t-lbl{font-size:15px;font-weight:700;color:var(--muted)}
@@ -100,8 +101,9 @@ button{cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
 /* Thermal Print Area */
 #print-area{display:none}
 @media print{
+ @page{size:80mm auto;margin:0}
  body>*:not(#print-area){display:none!important}
- #print-area{display:block!important;width:76mm;font-family:monospace;font-size:12px;color:#000;padding:4mm}
+ #print-area{display:block!important;width:76mm;font-family:monospace;font-size:12px;color:#000;padding:3mm}
  #print-area h2{text-align:center;margin:0 0 4px;font-size:16px}
  #print-area p{margin:2px 0;text-align:center}
  #print-area table{width:100%;border-collapse:collapse;margin:8px 0}
@@ -341,6 +343,7 @@ function renderWebOrders() {
     <div style="font-size:14px;color:var(--muted)">${(o.items || []).map(i => `${i.qty}× ${lang === 'ur' ? i.name_ur : i.name_en}`).join(', ')}</div>
     <div class="w-actions">
       <button class="spk-btn" type="button" data-speak-web="${o.id}" style="width:auto;padding:0 12px">🔊 Read</button>
+      <button class="spk-btn" type="button" data-print-web="${o.id}" style="width:auto;padding:0 12px">🖨️ Print</button>
       ${o.status === 'open' ? `<button class="d-add" type="button" data-web-pay="${o.id}">💵 Mark Paid</button>` : ''}
     </div>
   </div>`).join('') : `<p style="text-align:center;color:var(--muted);padding:40px">No online orders in the last 24 hours.</p>`;
@@ -396,6 +399,19 @@ document.addEventListener('click', async e => {
     return;
   }
 
+  const pw = e.target.closest('[data-print-web]');
+  if (pw) {
+    const o = webOrders.find(x => String(x.id) === pw.dataset.printWeb);
+    if (o) {
+      $('print-area').innerHTML = `<h2>Saif Ullah Restaurant</h2><p>Brahma Bahtar Rd · Open 24/7<br>0329-9586977</p><hr>
+        <p><b>${o.table_label}</b> · #${o.order_no}<br>${o.customer_name || ''} ${o.customer_phone || ''}<br>${o.customer_addr || ''}</p>
+        <table>${(o.items || []).map(i => `<tr><td>${i.qty}x ${i.name_en}</td><td style="text-align:right">Rs ${i.line_total}</td></tr>`).join('')}</table>
+        <div class="tot">TOTAL: Rs ${o.total}</div>`;
+      window.print();
+    }
+    return;
+  }
+
   const wp = e.target.closest('[data-web-pay]');
   if (wp) {
     await api(`/api/pos/web-orders/${wp.dataset.webPay}/status`, { method: 'POST', body: JSON.stringify({ status: 'paid', payment_method: 'cash' }) });
@@ -434,6 +450,22 @@ async function payOrder(method) {
 }
 $('btn-cash').addEventListener('click', () => payOrder('cash'));
 $('btn-online').addEventListener('click', () => payOrder('online'));
+
+// Keyboard support for PC + mouse + thermal printer
+document.addEventListener('keydown', e => {
+  if (!$('pin-screen').hidden) {
+    if (/^\d$/.test(e.key)) document.querySelector(`#keypad [data-k="${e.key}"]`)?.click();
+    else if (e.key === 'Backspace') document.querySelector('#keypad [data-k="C"]')?.click();
+    else if (e.key === 'Enter') document.querySelector('#keypad [data-k="OK"]')?.click();
+    return;
+  }
+  if (currentOrder) {
+    if (e.key === 'Escape') $('back-tables').click();
+    else if (e.key === 'F9') { e.preventDefault(); $('btn-print').click(); }
+    else if (e.key === 'F10') { e.preventDefault(); $('btn-cash').click(); }
+    else if (e.key === 'F12') { e.preventDefault(); $('btn-online').click(); }
+  }
+});
 
 if (pin) startApp();
 </script>
