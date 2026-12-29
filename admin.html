@@ -36,6 +36,8 @@ th{color:var(--muted);font-weight:700}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
 .p-paid{background:#e4f5ee;color:var(--green)}
 .p-open{background:#fff0f1;color:var(--red)}
+.p-pending{background:#fef3c7;color:#92400e}
+.p-khata{background:#f3e8ff;color:#6d28d9}
 .p-cancelled{background:#eee;color:#666}
 .price-inp{width:84px;padding:5px 8px;border:1.5px solid var(--border);border-radius:8px;font-weight:700}
 </style>
@@ -57,6 +59,7 @@ th{color:var(--muted);font-weight:700}
   <strong>📊 Saif Ullah Restaurant · Owner Records</strong>
   <div style="display:flex;gap:8px;align-items:center">
    <select id="days" style="padding:7px 10px;border-radius:8px;border:0;font-weight:700">
+    <option value="shift">Today's Shift (1 AM)</option>
     <option value="1">Last 24 Hours</option>
     <option value="7">Last 7 Days</option>
     <option value="30">Last 30 Days</option>
@@ -72,11 +75,13 @@ th{color:var(--muted);font-weight:700}
   <div class="tabs">
    <button class="tab active" type="button" data-tab="orders">All Bills &amp; Orders</button>
    <button class="tab" type="button" data-tab="open">Open Tables (<span id="open-c">0</span>)</button>
+   <button class="tab" type="button" data-tab="khata">Khata Group (<span id="khata-c">0</span>)</button>
    <button class="tab" type="button" data-tab="menu">Menu Prices</button>
   </div>
 
   <div class="card" id="tab-orders"></div>
   <div class="card" id="tab-open" hidden></div>
+  <div class="card" id="tab-khata" hidden></div>
   <div class="card" id="tab-menu" hidden></div>
  </main>
 </div>
@@ -111,26 +116,30 @@ async function start() {
 }
 
 async function loadSummary() {
-  const days = $('days').value;
-  const data = await api(`/api/admin/summary?days=${days}`);
+  const sel = $('days').value;
+  const q = sel === 'shift' ? 'shift=today' : `days=${sel}`;
+  const data = await api(`/api/admin/summary?${q}`);
   const s = data.stats;
   $('stats').innerHTML = `
     <div class="stat"><small>Total Paid Sales</small><b>Rs ${s.paid_total}</b></div>
     <div class="stat"><small>Cash Collected</small><b style="color:var(--green)">Rs ${s.cash_total}</b></div>
     <div class="stat"><small>Online / Card</small><b style="color:#1d4ed8">Rs ${s.online_total}</b></div>
     <div class="stat"><small>Open Tables (${s.open_count})</small><b style="color:var(--red)">Rs ${s.open_total}</b></div>
-    <div class="stat"><small>Completed Bills / Web</small><b>${s.paid_count} / ${s.web_count}</b></div>
+    <div class="stat"><small>Pending (${s.pending_count}) + Khata (${s.khata_count})</small><b style="color:#6d28d9">Rs ${(s.pending_total || 0) + (s.khata_total || 0)}</b></div>
+    <div class="stat"><small>Paid / Web / Void</small><b>${s.paid_count} / ${s.web_count} / ${s.cancelled_count}</b></div>
   `;
   $('open-c').textContent = data.open_tables.length;
+  $('khata-c').textContent = (data.khata_accounts || []).length;
 
   $('tab-orders').innerHTML = `<table>
-    <thead><tr><th>Bill #</th><th>Source / Table</th><th>Items</th><th>Total</th><th>Method</th><th>Status</th><th>Time</th><th>Action</th></tr></thead>
+    <thead><tr><th>Bill #</th><th>Source / Table</th><th>Items</th><th>Total</th><th>Method</th><th>Prints</th><th>Status</th><th>Time</th><th>Action</th></tr></thead>
     <tbody>${data.orders.map(o => `<tr>
       <td><b>${o.order_no}</b></td>
-      <td>${o.table_label}${o.customer_name ? `<br><small>${o.customer_name} ${o.customer_phone}</small>` : ''}</td>
+      <td>${o.table_label}${o.khata_name ? `<br><small style="color:#6d28d9;font-weight:700">Khata: ${o.khata_name}</small>` : ''}${o.customer_name && o.customer_name !== o.khata_name ? `<br><small>${o.customer_name} ${o.customer_phone}</small>` : ''}</td>
       <td>${(o.items || []).map(i => `${i.qty}× ${i.name_en}`).join(', ') || '—'}</td>
       <td><b>Rs ${o.total}</b></td>
       <td>${o.payment_method || '—'}</td>
+      <td>${o.printed_count || 0}×</td>
       <td><span class="pill p-${o.status}">${o.status.toUpperCase()}</span></td>
       <td>${new Date(o.created_at).toLocaleString()}</td>
       <td>${o.status !== 'cancelled' ? `<button class="btn btn-red btn-sm" data-cancel="${o.id}">Void</button>` : ''}</td>
@@ -147,6 +156,17 @@ async function loadSummary() {
       <td>${new Date(o.created_at).toLocaleTimeString()}</td>
     </tr>`).join('')}</tbody>
   </table>` : '<p style="color:var(--muted)">No open tables right now.</p>';
+
+  const kh = data.khata_accounts || [];
+  $('tab-khata').innerHTML = kh.length ? `<table>
+    <thead><tr><th>Khata Name</th><th>Phone</th><th>Unpaid Bills</th><th>Total Due</th></tr></thead>
+    <tbody>${kh.map(k => `<tr>
+      <td><b>${k.name}</b></td>
+      <td>${k.phone || '—'}</td>
+      <td>${k.bill_count}</td>
+      <td><b style="color:#6d28d9">Rs ${k.balance}</b></td>
+    </tr>`).join('')}</tbody>
+  </table>` : '<p style="color:var(--muted)">No Khata accounts yet.</p>';
 }
 
 async function loadMenu() {
@@ -168,7 +188,7 @@ document.addEventListener('click', async e => {
   const tab = e.target.closest('[data-tab]');
   if (tab) {
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === tab));
-    ['orders', 'open', 'menu'].forEach(t => $(`tab-${t}`).hidden = tab.dataset.tab !== t);
+    ['orders', 'open', 'khata', 'menu'].forEach(t => $(`tab-${t}`).hidden = tab.dataset.tab !== t);
     return;
   }
   const c = e.target.closest('[data-cancel]');

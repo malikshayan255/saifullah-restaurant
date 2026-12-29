@@ -20,8 +20,10 @@ const SEED_TABLES = [
   ['T8', 'Table 8', 'ٹیبل 8', 'dinein', 8],
   ['F1', 'Family 1', 'فیملی ہال 1', 'family', 9],
   ['F2', 'Family 2', 'فیملی ہال 2', 'family', 10],
-  ['TK1', 'Takeaway 1', 'پارسل 1', 'takeaway', 11],
-  ['TK2', 'Takeaway 2', 'پارسل 2', 'takeaway', 12]
+  ['P1', 'Parcel 1', 'پارسل 1', 'takeaway', 11],
+  ['P2', 'Parcel 2', 'پارسل 2', 'takeaway', 12],
+  ['P3', 'Parcel 3', 'پارسل 3', 'takeaway', 13],
+  ['P4', 'Parcel 4', 'پارسل 4', 'takeaway', 14]
 ];
 
 const SEED_MENU = [
@@ -141,6 +143,14 @@ export async function initDb() {
       sort_order INTEGER NOT NULL DEFAULT 0
     );
 
+    CREATE TABLE IF NOT EXISTS khata_accounts (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      phone TEXT DEFAULT '',
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
     CREATE TABLE IF NOT EXISTS orders (
       id SERIAL PRIMARY KEY,
       order_no TEXT NOT NULL,
@@ -156,9 +166,18 @@ export async function initDb() {
       customer_phone TEXT DEFAULT '',
       customer_addr TEXT DEFAULT '',
       note TEXT DEFAULT '',
+      khata_id INTEGER REFERENCES khata_accounts(id) ON DELETE SET NULL,
+      khata_name TEXT DEFAULT '',
+      printed_count INTEGER NOT NULL DEFAULT 0,
+      shift_date DATE NOT NULL DEFAULT ((NOW() AT TIME ZONE 'Asia/Karachi' - INTERVAL '1 hour')::date),
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       closed_at TIMESTAMPTZ
     );
+
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS khata_id INTEGER REFERENCES khata_accounts(id) ON DELETE SET NULL;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS khata_name TEXT DEFAULT '';
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS printed_count INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS shift_date DATE NOT NULL DEFAULT ((NOW() AT TIME ZONE 'Asia/Karachi' - INTERVAL '1 hour')::date);
 
     CREATE TABLE IF NOT EXISTS order_items (
       id SERIAL PRIMARY KEY,
@@ -184,6 +203,16 @@ export async function initDb() {
   const { rows: tCount } = await pool.query('SELECT COUNT(*)::int AS c FROM restaurant_tables');
   if (tCount[0].c === 0) {
     for (const row of SEED_TABLES) {
+      await pool.query(
+        `INSERT INTO restaurant_tables (code, label_en, label_ur, kind, sort_order)
+         VALUES ($1,$2,$3,$4,$5) ON CONFLICT (code) DO NOTHING`,
+        row
+      );
+    }
+  } else {
+    await pool.query(`UPDATE restaurant_tables SET code = 'P1', label_en = 'Parcel 1', label_ur = 'پارسل 1' WHERE code = 'TK1'`);
+    await pool.query(`UPDATE restaurant_tables SET code = 'P2', label_en = 'Parcel 2', label_ur = 'پارسل 2' WHERE code = 'TK2'`);
+    for (const row of SEED_TABLES.filter(r => r[3] === 'takeaway')) {
       await pool.query(
         `INSERT INTO restaurant_tables (code, label_en, label_ur, kind, sort_order)
          VALUES ($1,$2,$3,$4,$5) ON CONFLICT (code) DO NOTHING`,
